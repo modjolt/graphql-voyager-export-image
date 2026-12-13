@@ -1,3 +1,61 @@
+diff --git a/package-lock.json b/package-lock.json
+index eaaaaa25f2d71001b724bb680c0dc4106431b566..56e124bf4cfc5539a57b3f3e47746079a6ab107d 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -36,6 +36,7 @@
+         "eslint-plugin-react-hooks": "4.6.0",
+         "eslint-plugin-simple-import-sort": "12.1.0",
+         "graphql": "16.5.0",
++        "graphql-voyager-release": "npm:graphql-voyager@2.1.0",
+         "mini-css-extract-plugin": "2.6.0",
+         "postcss-cssnext": "3.1.1",
+         "postcss-import": "12.0.1",
+@@ -7868,6 +7869,33 @@
+         "node": "^12.22.0 || ^14.16.0 || ^16.0.0 || >=17.0.0"
+       }
+     },
++    "node_modules/graphql-voyager-release": {
++      "name": "graphql-voyager",
++      "version": "2.1.0",
++      "resolved": "https://registry.npmjs.org/graphql-voyager/-/graphql-voyager-2.1.0.tgz",
++      "integrity": "sha512-CmYqMMK9aNpi7lMf1/9HvIj0Vyc01EokngZPPZgazH8DWWpVOWYt2OQfkzZVWm7ZgyMqMeKOyhNtjVZbOUNB8A==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@emotion/react": "11.13.3",
++        "@emotion/styled": "11.13.0",
++        "@mui/icons-material": "5.16.7",
++        "@mui/lab": "5.0.0-alpha.169",
++        "@mui/material": "5.16.7",
++        "commonmark": "0.30.0",
++        "svg-pan-zoom": "3.6.1"
++      },
++      "engines": {
++        "node": ">=20.0.0"
++      },
++      "funding": {
++        "url": "https://github.com/graphql-kit/graphql-voyager?sponsor=1"
++      },
++      "peerDependencies": {
++        "graphql": ">=16.5.0",
++        "react": ">=18.0.0"
++      }
++    },
+     "node_modules/handle-thing": {
+       "version": "2.0.1",
+       "resolved": "https://registry.npmjs.org/handle-thing/-/handle-thing-2.0.1.tgz",
+diff --git a/package.json b/package.json
+index 0354ba2b211bb6f5bb2bfb29f3290a9d649c3753..1b1a6daed52234856b0613c327da105f6a66f3be 100644
+--- a/package.json
++++ b/package.json
+@@ -75,6 +75,7 @@
+     "eslint-plugin-react-hooks": "4.6.0",
+     "eslint-plugin-simple-import-sort": "12.1.0",
+     "graphql": "16.5.0",
++    "graphql-voyager-release": "npm:graphql-voyager@2.1.0",
+     "mini-css-extract-plugin": "2.6.0",
+     "postcss-cssnext": "3.1.1",
+     "postcss-import": "12.0.1",
 diff --git a/src/components/ExportMenu.tsx b/src/components/ExportMenu.tsx
 new file mode 100644
 index 0000000000000000000000000000000000000000..33c304c79e349d0e5e6c068890415c29cca45415
