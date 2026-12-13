@@ -1,0 +1,1 @@
+Ability to save as SVG or Hi-Res PNG (graphql-voyager issue #62): an export control on the graph lets the user download the rendered schema graph as a standalone SVG (styles embedded, opens in any viewer) or as a PNG at 1x, 2x or 4x resolution; the rest of the UI and the graph render as before.

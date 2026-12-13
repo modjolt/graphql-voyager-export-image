@@ -1,0 +1,272 @@
+diff --git a/src/components/ExportMenu.tsx b/src/components/ExportMenu.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..33c304c79e349d0e5e6c068890415c29cca45415
+--- /dev/null
++++ b/src/components/ExportMenu.tsx
+@@ -0,0 +1,99 @@
++import FileDownloadIcon from '@mui/icons-material/FileDownload';
++import Button from '@mui/material/Button';
++import ListItemText from '@mui/material/ListItemText';
++import Menu from '@mui/material/Menu';
++import MenuItem from '@mui/material/MenuItem';
++import { useState } from 'react';
++
++import {
++  canExportPng,
++  downloadBlob,
++  graphPixelSize,
++  graphToPngBlob,
++  graphToSvgString,
++} from '../graph/export';
++
++const PNG_SCALES = [1, 2, 4];
++const FILENAME = 'graphql-voyager';
++
++interface ExportMenuProps {
++  svgString: string;
++}
++
++export default function ExportMenu(props: ExportMenuProps) {
++  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
++  const { svgString } = props;
++
++  return (
++    <>
++      <Button
++        aria-label="Export graph"
++        title="Download the graph as SVG or PNG"
++        color="secondary"
++        size="small"
++        variant="outlined"
++        startIcon={<FileDownloadIcon />}
++        sx={{ background: 'white' }}
++        onClick={(event) => setAnchor(event.currentTarget)}
++      >
++        Export
++      </Button>
++      {anchor != null && renderMenu(anchor)}
++    </>
++  );
++
++  function renderMenu(anchorEl: HTMLElement) {
++    const size = graphPixelSize(svgString);
++    const close = () => setAnchor(null);
++
++    return (
++      <Menu anchorEl={anchorEl} open onClose={close}>
++        <MenuItem
++          onClick={() => {
++            close();
++            const svg = graphToSvgString(svgString);
++            downloadBlob(
++              new Blob([svg], { type: 'image/svg+xml' }),
++              `${FILENAME}.svg`,
++            );
++          }}
++        >
++          <ListItemText primary="Download SVG" secondary="vector, any size" />
++        </MenuItem>
++        {PNG_SCALES.map((scale) => {
++          const fits = canExportPng(size, scale);
++          const width = Math.round(size.width * scale);
++          const height = Math.round(size.height * scale);
++          return (
++            <MenuItem
++              key={scale}
++              disabled={!fits}
++              onClick={() => {
++                close();
++                graphToPngBlob(graphToSvgString(svgString), scale)
++                  .then((blob) =>
++                    downloadBlob(blob, `${FILENAME}@${scale}x.png`),
++                  )
++                  .catch((error) => {
++                    // eslint-disable-next-line no-console
++                    console.error(error);
++                    // eslint-disable-next-line no-alert
++                    alert(
++                      `PNG ${scale}x could not be created (${error.message}). Try a smaller size or SVG.`,
++                    );
++                  });
++              }}
++            >
++              <ListItemText
++                primary={`Download PNG ${scale}x`}
++                secondary={
++                  fits ? `${width} × ${height} px` : 'too large for the browser'
++                }
++              />
++            </MenuItem>
++          );
++        })}
++      </Menu>
++    );
++  }
++}
+diff --git a/src/components/GraphViewport.tsx b/src/components/GraphViewport.tsx
+index 8d8b615d929035b4a7ac181c5258361bc1228ac2..68488649c150c456869e6b8c11bf22869e883ce6 100644
+--- a/src/components/GraphViewport.tsx
++++ b/src/components/GraphViewport.tsx
+@@ -6,6 +6,7 @@ import { Component, createRef } from 'react';
+ import { renderSvg } from '../graph/svg-renderer';
+ import { TypeGraph } from '../graph/type-graph';
+ import { Viewport } from '../graph/viewport';
++import ExportMenu from './ExportMenu';
+ import ZoomInIcon from './icons/zoom-in.svg';
+ import ZoomOutIcon from './icons/zoom-out.svg';
+ import ZoomResetIcon from './icons/zoom-reset.svg';
+@@ -186,6 +187,11 @@ export default class GraphViewport extends Component<
+             </IconButton>
+           </Stack>
+         )}
++        {svgViewport != null && (
++          <Box position="absolute" top={0} left={0} padding={1}>
++            <ExportMenu svgString={svgViewport.svgString} />
++          </Box>
++        )}
+         {isLoading && <LoadingAnimation />}
+       </Box>
+     );
+diff --git a/src/graph/export.ts b/src/graph/export.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..87e3ede7a6a60732e55ac3b693dd237f187892f7
+--- /dev/null
++++ b/src/graph/export.ts
+@@ -0,0 +1,124 @@
++import { stringToSvg } from '../utils/dom-helpers';
++
++// Presentation properties that Voyager's stylesheet sets on the graph. They are
++// copied inline so the exported file looks the same outside of Voyager.
++const STYLE_PROPS = [
++  'display',
++  'opacity',
++  'fill',
++  'fill-opacity',
++  'stroke',
++  'stroke-opacity',
++  'stroke-width',
++  'stroke-dasharray',
++  'font-family',
++  'font-size',
++  'font-style',
++  'font-weight',
++];
++
++// Largest canvas that desktop Chrome, Firefox and Safari can all encode:
++// 16384 px per side and about 120 megapixels (Firefox's area limit).
++const MAX_CANVAS_SIDE = 16384;
++const MAX_CANVAS_AREA = 120 * 1000 * 1000;
++
++// Returns the rendered graph as a standalone SVG document: the whole graph at
++// its natural size (not the current pan and zoom), with nothing selected.
++export function graphToSvgString(svgString: string): string {
++  const $svg = stringToSvg(svgString);
++  for (const $path of $svg.querySelectorAll('.hover-path')) {
++    $path.remove();
++  }
++
++  // The graph is styled by Voyager's stylesheet, so its computed style is
++  // read from an off-screen copy and written inline.
++  const $host = document.createElement('div');
++  $host.setAttribute('aria-hidden', 'true');
++  $host.style.cssText =
++    'position:fixed;left:-100000px;top:0;width:0;height:0;overflow:hidden;pointer-events:none';
++  $host.appendChild($svg);
++  document.body.appendChild($host);
++  try {
++    for (const $el of $svg.querySelectorAll<SVGElement>(
++      'g, path, polygon, polyline, ellipse, rect, text',
++    )) {
++      if ($el.closest('symbol')) continue;
++      const computed = getComputedStyle($el);
++      for (const prop of STYLE_PROPS) {
++        $el.style.setProperty(prop, computed.getPropertyValue(prop));
++      }
++    }
++  } finally {
++    $host.remove();
++  }
++
++  $svg.removeAttribute('class');
++  $svg.removeAttribute('style');
++  $svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
++  $svg.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
++  const xml = new XMLSerializer().serializeToString($svg);
++  return '<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n' + xml;
++}
++
++// Size of the exported graph in CSS pixels at 1x.
++export function graphPixelSize(svgString: string): {
++  width: number;
++  height: number;
++} {
++  const $svg = stringToSvg(svgString);
++  return {
++    width: Math.round($svg.width.baseVal.value),
++    height: Math.round($svg.height.baseVal.value),
++  };
++}
++
++export function canExportPng(
++  size: { width: number; height: number },
++  scale: number,
++): boolean {
++  const width = Math.round(size.width * scale);
++  const height = Math.round(size.height * scale);
++  return (
++    width <= MAX_CANVAS_SIDE &&
++    height <= MAX_CANVAS_SIDE &&
++    width * height <= MAX_CANVAS_AREA
++  );
++}
++
++export async function graphToPngBlob(
++  exportedSvg: string,
++  scale: number,
++): Promise<Blob> {
++  const image = new Image();
++  image.src =
++    'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(exportedSvg);
++  await image.decode();
++
++  const canvas = document.createElement('canvas');
++  canvas.width = Math.round(image.naturalWidth * scale);
++  canvas.height = Math.round(image.naturalHeight * scale);
++  const context = canvas.getContext('2d')!;
++  context.fillStyle = '#fff';
++  context.fillRect(0, 0, canvas.width, canvas.height);
++  context.drawImage(image, 0, 0, canvas.width, canvas.height);
++
++  return new Promise((resolve, reject) =>
++    canvas.toBlob(
++      (blob) =>
++        blob ? resolve(blob) : reject(new Error('Graph is too large for PNG')),
++      'image/png',
++    ),
++  );
++}
++
++export function downloadBlob(blob: Blob, filename: string) {
++  const url = URL.createObjectURL(blob);
++  const $link = document.createElement('a');
++  $link.href = url;
++  $link.download = filename;
++  $link.style.display = 'none';
++  document.body.appendChild($link);
++  $link.click();
++  $link.remove();
++  setTimeout(() => URL.revokeObjectURL(url), 1000);
++}
+diff --git a/src/graph/viewport.ts b/src/graph/viewport.ts
+index c5845abc411646877b82b2ec2125c8ffa8b40341..fba9f07c2c55e38ea3a93bae9abae1d4f45df240 100644
+--- a/src/graph/viewport.ts
++++ b/src/graph/viewport.ts
+@@ -37,7 +37,7 @@ export class Viewport {
+   resizeObserver: ResizeObserver;
+ 
+   constructor(
+-    svgString: string,
++    public readonly svgString: string,
+     public container: HTMLElement,
+     onSelectNode: (id: string | null) => void,
+     onSelectEdge: (id: string) => void,

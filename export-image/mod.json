@@ -1,0 +1,65 @@
+{
+  "apexMod": 2,
+  "minEngine": "0.1.0",
+  "madeWith": "0.3.0-rc.23",
+  "id": "export-image",
+  "title": "Download the GraphQL Voyager graph as SVG or hi-res PNG",
+  "author": "ModJolt",
+  "app": "APIs-guru/graphql-voyager",
+  "upstream": "https://github.com/APIs-guru/graphql-voyager.git",
+  "base": {
+    "ref": "v2.1.0",
+    "sha": "07e7e65729bb60353d18c0d81aec654ca8d8b5b3"
+  },
+  "requires": [],
+  "checks": [
+    {
+      "name": "svg-png-export",
+      "run": "node \"$MODJOLT_CHECKS/export.mjs\" export"
+    },
+    {
+      "name": "stock-unchanged",
+      "run": "node \"$MODJOLT_CHECKS/export.mjs\" unchanged"
+    },
+    {
+      "name": "large-graph-png",
+      "run": "node \"$MODJOLT_CHECKS/large.mjs\""
+    }
+  ],
+  "files": [
+    "src/components/ExportMenu.tsx",
+    "src/components/GraphViewport.tsx",
+    "src/graph/export.ts",
+    "src/graph/viewport.ts"
+  ],
+  "guards": [
+    "stock-unchanged"
+  ],
+  "evidence": {
+    "state": "verified",
+    "proven": [
+      "svg-png-export",
+      "large-graph-png"
+    ],
+    "guards": [
+      "stock-unchanged"
+    ],
+    "on": {
+      "version": "v2.1.0",
+      "commit": "07e7e65729bb60353d18c0d81aec654ca8d8b5b3",
+      "os": "darwin-arm64",
+      "node": "22.22.1",
+      "date": "2026-12-12"
+    }
+  },
+  "setup": {
+    "install": "npm ci && mkdir -p node_modules/.cache/voyager-release && npm pack graphql-voyager@2.1.0 --ignore-scripts --pack-destination node_modules/.cache/voyager-release",
+    "test": "npm run lint && npm run check && npx prettier --check src worker tests scripts && npx cspell --no-progress \"src/**/*\"",
+    "hints": [
+      "the test script chains several suites with &&; a failure in the first hides the rest. Consider: modjolt config test \"<suite one>; <suite two>\""
+    ],
+    "run": "node_modules/.bin/webpack serve --mode=development --env standalone --host 127.0.0.1 --port 47362",
+    "build": "mkdir -p worker-dist && tar -xzf node_modules/.cache/voyager-release/graphql-voyager-2.1.0.tgz -O package/dist/voyager.lib.js.map | node -e 'let s=\"\";process.stdin.setEncoding(\"utf8\").on(\"data\",(d)=>(s+=d)).on(\"end\",()=>{const m=JSON.parse(s);const c=m.sourcesContent[m.sources.findIndex((x)=>x.endsWith(\"/worker-dist/voyager.worker.js\"))];const r=c.match(/String\\.raw `([\\s\\S]*)`;\\s*export const VizWorkerHash = `([0-9a-f]{64})`/);if(!r||require(\"crypto\").createHash(\"sha256\").update(r[1]).digest(\"hex\")!==r[2])throw new Error(\"graphviz worker from the 2.1.0 release: hash mismatch\");require(\"fs\").writeFileSync(\"worker-dist/voyager.worker.js\",c);})' && node_modules/.bin/webpack --mode=production --env standalone --output-path \"$MODJOLT_BUILD/app\" && cp -R demo/. \"$MODJOLT_BUILD/app/\""
+  },
+  "hash": "f282e094fd5781f49d1ce5037cfb374d138964aa15b12e0d38d06a272974fd5d"
+}
