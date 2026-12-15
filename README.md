@@ -5,7 +5,7 @@
 
 **Official ModJolt mod.** Not endorsed by APIs.guru or the GraphQL Voyager project.
 
-**Not a Mac install.** The app runs on Linux. The checks ran in a Debian virtual machine, not on hardware.
+**Runs on macOS.** Its checks need a browser, so they do not run on a Mac: ModJolt adds the mod and marks it NOT CHECKED ON THIS MAC. It also runs on Linux. The checks ran in a Debian virtual machine, not on hardware.
 
 ![GraphQL Voyager showing the Star Wars schema graph with an Export menu open: Download SVG, PNG 1x 3083×2803, PNG 2x 6166×5606, and PNG 4x disabled as too large for the browser](images/export-menu.png)
 
@@ -19,7 +19,7 @@ In [GraphQL Voyager](https://github.com/APIs-guru/graphql-voyager) **v2.1.0**, a
 /plugin install modjolt --marketplace modjolt/modjolt
 ```
 
-**2.** On Linux, paste. On a Mac, this does not produce a running app.
+**2.** Paste:
 
 ```text
 Give me APIs-guru/graphql-voyager with this exact mod: https://github.com/modjolt/graphql-voyager-export-image/tree/b44200d704ead5be5bedfcb3a9c5fb08d734b6e9/export-image and nothing else. Use ModJolt from its Claude Code plugin; if ModJolt is not installed, stop and ask me to run /plugin install modjolt --marketplace modjolt/modjolt first. Use a fresh copy of the graphql-voyager version the mod names. Show me what the mod changes and stop for my own approval before any third-party code runs. Then open the working app.
@@ -39,7 +39,7 @@ An Export button at the graph's top-left opens a menu: Download SVG (styles embe
 
 | | Application runtime | Check record |
 |---|---|---|
-| macOS | Not supported. | Not recorded. Not run in the Mac Linux VM either. |
+| macOS | Native. Installed, built and the feature tried on a Mac, 2026-12-15, with ModJolt 0.4.0-rc.6. | Its checks need a browser and do not run on a Mac when you add the mod. See Linux. |
 | Linux | The app runs on Linux. | 2026-12-13, Debian 13 virtual machine, not hardware. Code: GraphQL Voyager v2.1.0, mod tree `b44200d704ead5be5bedfcb3a9c5fb08d734b6e9`. Evidence: `images/export-menu.png` in that tree. Checks: `svg-png-export`, `large-graph-png` and `stock-unchanged`. |
 
 Checked with Node.js 22. Install: npm ci (the graphviz worker comes from the graphql-voyager 2.1.0 release, pinned in the lock file as graphql-voyager-release). Builds the app before its checks.
