@@ -5,8 +5,6 @@
 
 **Official ModJolt mod.** Not endorsed by APIs.guru or the GraphQL Voyager project.
 
-**Runs on macOS.** Its checks need a browser, so they do not run on a Mac: ModJolt adds the mod and marks it NOT CHECKED ON THIS MAC. It also runs on Linux. Checked on Debian, in a virtual machine.
-
 ![GraphQL Voyager showing the Star Wars schema graph with an Export menu open: Download SVG, PNG 1x 3083×2803, PNG 2x 6166×5606, and PNG 4x disabled as too large for the browser](images/export-menu.png)
 
 In [GraphQL Voyager](https://github.com/APIs-guru/graphql-voyager) **v2.1.0**, an Export button downloads the schema graph as a self-contained SVG or as a PNG at 1x, 2x or 4x.
@@ -14,6 +12,8 @@ In [GraphQL Voyager](https://github.com/APIs-guru/graphql-voyager) **v2.1.0**, a
 **Asked for in** [graphql-voyager #62](https://github.com/APIs-guru/graphql-voyager/issues/62) ([our answer](https://github.com/APIs-guru/graphql-voyager/issues/62#issuecomment-7661862916)).
 
 ## Install
+
+**Runs on macOS.** Its checks need a browser, so they do not run on a Mac: ModJolt adds the mod and marks it NOT CHECKED ON THIS MAC. It also runs on Linux. Checked on Debian, in a virtual machine.
 
 **1.** Once, in Claude Code:
 
