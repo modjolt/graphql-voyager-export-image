@@ -11,6 +11,8 @@
 
 In [GraphQL Voyager](https://github.com/APIs-guru/graphql-voyager) **v2.1.0**, an Export button downloads the schema graph as a self-contained SVG or as a PNG at 1x, 2x or 4x.
 
+**Asked for in** [graphql-voyager #62](https://github.com/APIs-guru/graphql-voyager/issues/62) ([our answer](https://github.com/APIs-guru/graphql-voyager/issues/62#issuecomment-7661862916)).
+
 ## Install
 
 **1.** Once, in Claude Code:
