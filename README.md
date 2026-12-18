@@ -3,7 +3,7 @@
 <!-- modjolt:generated start -->
 <img src="images/modjolt-mark.png" alt="ModJolt" width="160">
 
-**Official ModJolt mod.** Not endorsed by APIs.guru or the GraphQL Voyager project.
+**Official [ModJolt](https://github.com/modjolt/modjolt) mod.** ModJolt: you describe the feature you want in an app, Claude Code builds it, and ModJolt keeps it working when the app updates. Not endorsed by APIs.guru or the GraphQL Voyager project.
 
 ![GraphQL Voyager showing the Star Wars schema graph with an Export menu open: Download SVG, PNG 1x 3083×2803, PNG 2x 6166×5606, and PNG 4x disabled as too large for the browser](images/export-menu.png)
 
